@@ -3,14 +3,15 @@
 > **范围说明**：V1.3 先把不含真实 AI 的业务后台搭完整——登录保护、客户 CRM、资料图库、报价表上传解析、客户报价单、询盘管理、营销计划和真实数据分析都可以使用。
 > Agent 页面目前只做任务登记与人工审批，**没有接入真实 AI 模型，也不会自动发邮件、发 WhatsApp 或发布社媒**。
 
-## 线上实例（Render）
+## 线上实例（Render，V1.3.0 已于 2026-12-31 上线）
 
 - 前端：<https://zhuguang-web.onrender.com/>
 - 后端健康检查：<https://zhuguang-api.onrender.com/health>
 - 数据库：Render 免费 PostgreSQL `zhuguang-db`（ohio，1 GB），**2027-01-30 到期**；长期使用请按 [DEPLOY-FREE.md](DEPLOY-FREE.md) 迁移 Neon 或升级付费。
 - 登录账号由后端环境变量 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 配置（**生产密码不写入仓库**）。登录后 7 天内免重新登录。
 - Render 免费 Web Service 空闲约 15 分钟后休眠，首次打开或唤醒需要等待几十秒。
-- 当前 Blueprint 通过 Public Git Repository URL 创建，推送代码后需到 Render Blueprint 页面点 **Manual sync**。
+- 当前 Blueprint 通过 Public Git Repository URL 创建，推送代码后需到 Render Blueprint 页面点 **Manual sync**；如果静态前端没有随之更新，再到 `zhuguang-web → Manual Deploy → Deploy latest commit`。
+- V1.3 线上验收（24 项 API 检查 + 浏览器端到端、测试数据已清理）见 [docs/V1.3-VERIFY.md](docs/V1.3-VERIFY.md)。
 
 ## V1.3 功能
 

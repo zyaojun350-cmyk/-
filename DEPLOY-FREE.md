@@ -70,6 +70,7 @@ docs/...
 2. 把最新代码推送到 GitHub 默认分支。
 3. 打开 Render 的 Blueprint 页面（`zhuguang`，ID `exs-dcqtlpl9el5s73a5r640`），点击 **Manual sync**；如弹出 `sync: false` 变量表单，填入第 1 步相同的值。
 4. 等待 `zhuguang-api` 重新构建（Docker 缓存失效、安装新依赖）与 `zhuguang-web` 重新构建静态站点。
+   - 如果 Manual sync 提示「Resources already up to date」但前端仍是旧页面，请到 `zhuguang-web → Manual Deploy → Deploy latest commit` 手动部署前端；只在 Environment 保存变量时 Render 会自动部署后端，不一定会部署静态站点。
 5. 验证：`/health` 返回 `"version":"1.3.0"`，日志没有启动报错。
 
 ## 第 2 步：验证
