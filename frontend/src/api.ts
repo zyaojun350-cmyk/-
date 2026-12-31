@@ -84,7 +84,7 @@ export type Lead = {
   stage: string; owner_name?: string | null; next_follow_up_at?: string | null; notes?: string | null
   created_at?: string; updated_at?: string
 }
-export type Task = { id: string; agent_code: string; title: string; task_type: string; status: string; created_at: string; approval_note?: string | null }
+export type Task = { input?: Quote; result?: {receipt?: string}; id: string; agent_code: string; title: string; task_type: string; status: string; created_at: string; approval_note?: string | null }
 export type Activity = { id: string; lead_id: string; activity_type: string; summary: string; created_at: string }
 export type Inquiry = {
   id: string; lead_id?: string | null; customer_name: string; contact_name?: string | null; email?: string | null
@@ -127,7 +127,7 @@ export type DashboardData = {
   price_lists_total: number; price_items_total: number; recent_leads: Lead[]
   recent_assets: { id: string; title: string; category: string; file_size: number; created_at: string }[]
 }
-export type AnalyticsData = {
+export type AnalyticsData = { sources: {source:string; total:number; won:number; rate:number}[];
   leads_total: number; leads_by_stage: NameCount[]; leads_by_country: NameCount[]
   inquiries_total: number; inquiries_by_status: NameCount[]
   quotes_total: number; quotes_by_status: NameCount[]; quotes_by_currency: { label: string; count: number; total: number }[]
@@ -150,7 +150,7 @@ export const MARKETING_STATUS_NAMES: Record<string, string> = { planned: '计划
 export const MARKETING_CHANNELS = ['Instagram', 'Pinterest', 'LinkedIn', 'Facebook', 'TikTok', '官网', '邮件', '其他']
 export const AGENT_NAMES: Record<string, string> = { research: '海外研究 Agent', acquisition: '获客 Agent', crm: 'CRM 管理 Agent', trade_ops: '外贸执行 Agent' }
 export const ACTIVITY_TYPE_NAMES: Record<string, string> = { note: '备注', call: '电话', email: '邮件', whatsapp: 'WhatsApp', meeting: '会议', other: '其他' }
-export const TASK_STATUS_NAMES: Record<string, string> = { queued: '排队中', needs_approval: '待审批', approved: '已批准', cancelled: '已拒绝', completed: '已完成' }
+export const TASK_STATUS_NAMES: Record<string, string> = { simulated: '模拟已完成', revoked: '已撤销', queued: '排队中', needs_approval: '待审批', approved: '已批准', cancelled: '已拒绝', completed: '已完成' }
 
 // ----------------------------- Format helpers -----------------------------
 export function fmtMoney(value: number | string | null | undefined, currency?: string | null): string {

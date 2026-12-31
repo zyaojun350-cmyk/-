@@ -28,7 +28,7 @@ export default function AnalyticsPage() {
   if (error) return <ErrorAlert error={error} onClose={reload} />
   if (!data) return null
   const d = data
-  const quoteTotal = (d.quotes_by_currency || []).reduce((sum, q) => sum + Number(q.total || 0), 0)
+  const quoteTotal = (d.quotes_by_currency || []).map(q=>fmtMoney(q.total,q.label)).join(' · ') || '暂无报价'
   return (
     <>
       <div className="pagehead">
@@ -41,9 +41,13 @@ export default function AnalyticsPage() {
       <div className="stats">
         <Stat icon={<Users />} label="客户" value={d.leads_total} note="CRM 客户总数" />
         <Stat icon={<ClipboardList />} label="询盘" value={d.inquiries_total} note="询盘记录数" />
-        <Stat icon={<TrendingUp />} label="报价单" value={d.quotes_total} note={`各币种合计 ${fmtMoney(quoteTotal)}`} />
+        <Stat icon={<TrendingUp />} label="报价单" value={d.quotes_total} note={`${quoteTotal}`} />
         <Stat icon={<FolderOpen />} label="资料文件" value={d.assets_total} note={`占用 ${fmtSize(d.asset_bytes)}`} />
       </div>
+      <section className="panel">
+        <h2>来源成交率</h2><p>按询盘记录计算，成交数 ÷ 询盘数</p>
+        {d.sources?.length ? d.sources.map(s=><p key={s.source}>{s.source} · {s.won} / {s.total} · <b>{s.rate}%</b></p>):'暂无数据'}
+      </section>
       <div className="two">
         <section className="panel">
           <div className="panelhead"><div><h2>客户阶段分布</h2><p>CRM 销售阶段</p></div></div>

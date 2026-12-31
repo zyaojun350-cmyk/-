@@ -5,7 +5,7 @@ export default function ApprovalsPage({ onChanged }: { onChanged?: () => void })
   const { data, loading, error, setError, reload } = useApiData<Task[]>('/api/agents/tasks')
   const pending = (data || []).filter(t => t.status === 'needs_approval')
 
-  async function taskAction(id: string, action: 'approve' | 'reject') {
+  async function taskAction(id: string, action: 'approve' | 'reject' | 'simulate' | 'revoke') {
     setError('')
     try {
       await apiJson(`/api/agents/tasks/${id}/${action}`, { method: 'POST' })
@@ -30,10 +30,10 @@ export default function ApprovalsPage({ onChanged }: { onChanged?: () => void })
       {loading && !data ? <Loading /> : (
         <section className="panel">
           <div className="panelhead">
-            <div><h2>等待审批</h2><p>批准只代表内部任务通过，不会自动向客户发送内容。</p></div>
+            <div><h2>审批与模拟记录</h2><p>批准只代表内部任务通过，不会自动向客户发送内容。</p></div>
             <span className="tag">{pending.length} 待处理</span>
           </div>
-          <TaskList tasks={pending} action={taskAction} />
+          <TaskList tasks={data || []} action={taskAction} />
         </section>
       )}
     </>

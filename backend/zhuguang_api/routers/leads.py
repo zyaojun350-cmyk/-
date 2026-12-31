@@ -42,6 +42,9 @@ def update_lead(lead_id: UUID, data: LeadIn):
     params["next_follow_up_at"] = parse_dt_opt(params.get("next_follow_up_at"))
     params["id"] = lead_id
     with db() as conn:
+        current = conn.execute("SELECT updated_at FROM leads WHERE id=%s FOR UPDATE", (lead_id,)).fetchone()
+        if current and (not data.expected_version or parse_dt_opt(data.expected_version) != current["updated_at"]):
+            raise HTTPException(409, "客户已更新，请保留修改内容并重新打开最新记录")
         row = conn.execute("""UPDATE leads SET company_name=%(company_name)s,contact_name=%(contact_name)s,email=%(email)s,whatsapp=%(whatsapp)s,country=%(country)s,customer_type=%(customer_type)s,source=%(source)s,interest=%(interest)s,stage=%(stage)s,owner_name=%(owner_name)s,next_follow_up_at=%(next_follow_up_at)s,notes=%(notes)s,updated_at=now()
         WHERE id=%(id)s RETURNING *""", params).fetchone()
         if not row:

@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 BASE_DIR = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = BASE_DIR / "schema.sql"
 

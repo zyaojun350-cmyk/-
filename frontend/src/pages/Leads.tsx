@@ -92,7 +92,7 @@ export default function LeadsPage() {
     e.preventDefault()
     setSaving(true); setFormError('')
     try {
-      const payload = { ...form, next_follow_up_at: form.next_follow_up_at || null }
+      const payload = { ...form, expected_version: editing?.updated_at, next_follow_up_at: form.next_follow_up_at || null }
       if (editing) await apiJson(`/api/leads/${editing.id}`, { method: 'PATCH', body: payload })
       else await apiJson('/api/leads', { method: 'POST', body: payload })
       setShowForm(false); setEditing(null); reload()

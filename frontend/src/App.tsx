@@ -28,6 +28,7 @@ const NAV: { id: string; label: string; Icon: any }[] = [
 ]
 
 export default function App() {
+  const [menu,setMenu]=useState(false)
   const [token, setTokenState] = useState(getToken())
   const [username, setUsername] = useState('')
   const [page, setPage] = useState('dashboard')
@@ -93,7 +94,7 @@ export default function App() {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand"><div className="brandmark">追</div><div><b>追光</b><small>AI 外贸管理系统</small></div></div>
-        <div className="workspace">WORKSPACE <span>● 在线工作区</span></div>
+        <div className="workspace">WORKSPACE <span>业务工作区</span></div>
         <nav>
           {NAV.map(({ id, label, Icon }) => (
             <button key={id} className={page === id ? 'active' : ''} onClick={() => setPage(id)}>
@@ -112,7 +113,11 @@ export default function App() {
       </aside>
       <main className="main">
         <header>
-          <button className="mobileMenu" onClick={() => setPage(page === 'dashboard' ? 'leads' : 'dashboard')}><Menu /></button>
+          <button className="mobileMenu" aria-label="导航" aria-expanded={menu} onClick={()=>setMenu(!menu)}><Menu /></button>
+          {menu && <div className="mobileChoices">
+            {NAV.map(n=><button key={n.id} onClick={()=>{setPage(n.id);setMenu(false)}}>{n.label}</button>)}
+            <button onClick={()=>{setMenu(false);logout()}}>退出登录</button>
+          </div>}
           <div className="crumb">追光工作台 <ChevronRight size={14} /> <b>{current?.label}</b></div>
           <div className="headright">
             <span className="secure">● 管理员已登录</span>
@@ -120,7 +125,7 @@ export default function App() {
           </div>
         </header>
         <div className="content" key={`${page}:${reloadKey}`}>{renderPage()}</div>
-        <footer>追光 · AI 外贸管理系统 <span>V1.3 深色界面版 · 当前未接入真实 AI 执行</span></footer>
+        <footer>追光 · AI 外贸管理系统 <span>V1.4 深色界面版 · 当前未接入真实 AI 执行</span></footer>
       </main>
     </div>
   )

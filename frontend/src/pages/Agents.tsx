@@ -34,7 +34,7 @@ export default function AgentsPage({ onChanged }: { onChanged?: () => void }) {
     }
   }
 
-  async function taskAction(id: string, action: 'approve' | 'reject') {
+  async function taskAction(id: string, action: 'approve' | 'reject' | 'simulate' | 'revoke') {
     setError('')
     try {
       await apiJson(`/api/agents/tasks/${id}/${action}`, { method: 'POST' })

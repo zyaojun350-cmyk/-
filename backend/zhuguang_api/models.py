@@ -11,6 +11,7 @@ class LoginIn(BaseModel):
 
 
 class LeadIn(BaseModel):
+    expected_version: Optional[str] = None
     company_name: str = Field(min_length=1, max_length=200)
     contact_name: Optional[str] = None
     email: Optional[str] = None
@@ -78,7 +79,7 @@ class QuoteItemIn(BaseModel):
     description: Optional[str] = None
     unit: Optional[str] = None
     qty: float = Field(default=1, gt=0)
-    unit_price: float = Field(default=0, ge=0)
+    unit_price: float = Field(gt=0, allow_inf_nan=False)
     notes: Optional[str] = None
 
 

@@ -41,6 +41,14 @@ export function useApiData<T = any>(path: string) {
   const [error, setError] = useState('')
   const [tick, setTick] = useState(0)
   useEffect(() => {
+    if (!/^\/api\/(leads|agents|inquiries|dashboard|quotes)/.test(path)) return
+    const sync=()=>{if(!document.hidden && navigator.onLine) setTick(n=>n+1)}
+    const timer=setInterval(sync,30000)
+    window.addEventListener('online',sync)
+    document.addEventListener('visibilitychange',sync)
+    return ()=>{clearInterval(timer);window.removeEventListener('online',sync);document.removeEventListener('visibilitychange',sync)}
+  },[path])
+  useEffect(() => {
     let alive = true
     setLoading(true)
     setError('')
@@ -79,7 +87,7 @@ export function LeadTable({ leads }: { leads: Lead[] }) {
   )
 }
 
-export function TaskList({ tasks, action }: { tasks: Task[]; action: (id: string, act: 'approve' | 'reject') => void }) {
+export function TaskList({ tasks, action }: { tasks: Task[]; action: (id: string, act: 'approve' | 'reject' | 'simulate' | 'revoke') => void }) {
   return (
     <div className="tasklist">
       {tasks.map(t => (
@@ -87,9 +95,16 @@ export function TaskList({ tasks, action }: { tasks: Task[]; action: (id: string
           <div className="taskglyph"><Bot size={18} /></div>
           <div className="taskinfo">
             <b>{t.title}</b>
+            {t.task_type === 'quote_review' && t.input && <div style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>
+              {t.input.customer_name} · {t.input.currency} {Number(t.input.total).toFixed(2)} · 有效期至 {t.input.valid_until || '未指定'}
+              {t.input.items?.map((i,n)=><div key={n}>{i.sku} {i.name} {i.description} × {i.qty} {i.unit} @ {i.unit_price} {i.notes}</div>)}
+              {t.input.notes}<div>{t.result?.receipt}</div></div>}
             <small>{AGENT_NAMES[t.agent_code] || t.agent_code} · {fmtDateTime(t.created_at)}</small>
           </div>
           <span className={`status ${t.status}`}>{TASK_STATUS_NAMES[t.status] || t.status}</span>
+          {t.status === 'approved' && <div className="taskactions">
+            {t.task_type === 'quote_review' && <button onClick={()=>action(t.id,'simulate')}>模拟发送</button>}
+            <button onClick={()=>action(t.id,'revoke')}>撤销</button></div>}
           {(t.status === 'needs_approval' || t.status === 'queued') && (
             <div className="taskactions">
               <button onClick={() => action(t.id, 'approve')}>批准</button>

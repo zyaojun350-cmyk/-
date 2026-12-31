@@ -1,0 +1,22 @@
+test_chinese_csv_headers_and_row_order (test_price_parser.PriceParserTests.test_chinese_csv_headers_and_row_order) ... ok
+test_english_tab_separated_headers (test_price_parser.PriceParserTests.test_english_tab_separated_headers) ... ok
+test_gb18030_csv_is_decoded (test_price_parser.PriceParserTests.test_gb18030_csv_is_decoded) ... ok
+test_missing_price_column_reports_unparsed (test_price_parser.PriceParserTests.test_missing_price_column_reports_unparsed) ... ok
+test_pdf_is_saved_only (test_price_parser.PriceParserTests.test_pdf_is_saved_only) ... ok
+test_rows_without_name_are_skipped (test_price_parser.PriceParserTests.test_rows_without_name_are_skipped) ... ok
+test_backend_dockerfile_uses_platform_port (test_source_regressions.SourceRegressionTests.test_backend_dockerfile_uses_platform_port) ... ok
+test_backend_initializes_schema_on_startup (test_source_regressions.SourceRegressionTests.test_backend_initializes_schema_on_startup) ... ok
+test_business_api_requires_login (test_source_regressions.SourceRegressionTests.test_business_api_requires_login) ... ok
+test_cors_origins_are_trimmed (test_source_regressions.SourceRegressionTests.test_cors_origins_are_trimmed) ... ok
+test_demo_seed_uses_single_parameter_tuple (test_source_regressions.SourceRegressionTests.test_demo_seed_uses_single_parameter_tuple) ... ok
+test_frontend_build_dependencies_present (test_source_regressions.SourceRegressionTests.test_frontend_build_dependencies_present) ... ok
+test_frontend_is_modularized (test_source_regressions.SourceRegressionTests.test_frontend_is_modularized) ... ok
+test_frontend_reports_approval_errors (test_source_regressions.SourceRegressionTests.test_frontend_reports_approval_errors) ... ok
+test_new_agent_task_enters_approval_queue (test_source_regressions.SourceRegressionTests.test_new_agent_task_enters_approval_queue) ... ok
+test_new_business_modules_are_mounted (test_source_regressions.SourceRegressionTests.test_new_business_modules_are_mounted) ... ok
+test_render_blueprint_is_deployable (test_source_regressions.SourceRegressionTests.test_render_blueprint_is_deployable) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.009s
+
+OK

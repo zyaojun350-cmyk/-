@@ -375,6 +375,10 @@ export default function QuotesPage() {
             </table>
           </div>
           <div className="quote-total">合计：<b>{fmtMoney(detail.total, detail.currency)}</b></div>
+          <button className="primary" onClick={async()=>{
+            try {await apiJson('/api/quotes/'+detail.id+'/review',{method:'POST'});window.alert('已提交审批中心，仅限模拟发送')}
+            catch(e:any){window.alert(e.message)}
+          }}>提交报价审核</button>
           <div className="modalactions">
             <button type="button" className="secondary" onClick={() => exportQuote(detail)}><Download size={15} /> 导出 CSV</button>
             <button type="button" className="secondary" onClick={() => deleteQuote(detail)}><Trash2 size={15} /> 删除报价单</button>

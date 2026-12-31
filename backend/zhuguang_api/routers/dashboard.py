@@ -55,6 +55,10 @@ def analytics():
         ).fetchall()
         marketing_total = conn.execute("SELECT count(*) AS n FROM marketing_items").fetchone()["n"]
         marketing_by_status = conn.execute("SELECT status AS label, count(*)::int AS total FROM marketing_items GROUP BY status ORDER BY total DESC").fetchall()
+        sources = conn.execute("""SELECT COALESCE(NULLIF(trim(source),''),'未填写') AS source,
+            count(*)::int AS total, count(*) FILTER (WHERE status='won')::int AS won,
+            round(100.0*count(*) FILTER (WHERE status='won')/count(*),2)::float AS rate
+            FROM inquiries GROUP BY 1 ORDER BY 2 DESC,1""").fetchall()
         agents_by_status = conn.execute("SELECT status AS label, count(*)::int AS total FROM agent_tasks GROUP BY status ORDER BY total DESC").fetchall()
     return {
         "leads_total": leads_total, "leads_by_stage": leads_by_stage, "leads_by_country": leads_by_country,
@@ -63,5 +67,5 @@ def analytics():
         "price_lists_total": price_lists_total, "price_items_total": price_items_total,
         "assets_total": assets_total, "asset_bytes": asset_bytes, "assets_by_category": assets_by_category,
         "marketing_total": marketing_total, "marketing_by_status": marketing_by_status,
-        "agents_by_status": agents_by_status,
+        "sources": sources, "agents_by_status": agents_by_status,
     }

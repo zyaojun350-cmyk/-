@@ -1,0 +1,12 @@
+auth, readiness, optimistic lock OK
+inquiries, marketing, four queues OK
+quote math, validation, rejection, revocation, stale version, duplicate simulation OK
+source rate 25% OK
+1366 客户 CRM 1366
+1366 报价管理 1366
+1366 审批中心 1366
+1366 数据分析 1366
+390 客户 CRM 390
+390 报价管理 390
+390 审批中心 390
+390 数据分析 390
