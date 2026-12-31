@@ -1,3 +1,12 @@
+databases:
+  - name: zhuguang-db
+    databaseName: zhuguang
+    user: zhuguang
+    plan: free
+    region: ohio
+    postgresMajorVersion: "17"
+    ipAllowList: []
+
 services:
   - type: web
     name: zhuguang-api
@@ -8,9 +17,11 @@ services:
     healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: zhuguang-db
+          property: connectionString
       - key: CORS_ORIGINS
-        sync: false
+        value: https://zhuguang-web.onrender.com
   - type: web
     name: zhuguang-web
     runtime: static
@@ -20,4 +31,4 @@ services:
     staticPublishPath: dist
     envVars:
       - key: VITE_API_BASE
-        sync: false
+        value: https://zhuguang-api.onrender.com

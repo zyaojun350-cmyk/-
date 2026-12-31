@@ -11,6 +11,7 @@
 6. `CORS_ORIGINS` 解析时去除空格和末尾 `/`；`/health` 在数据库不可用时返回 503 与错误详情，正常时返回 `status/database/leads/version`。
 7. 新增 `DEMO_SEED` 开关（默认开启）：设为 `0` 时，客户表为空也不再插入演示客户。
 8. 修复仓库目录结构：GitHub 上恢复为根目录下 `backend/`、`frontend/`、`db/`、`tests/`，`README.md` 恢复为项目说明（此前被 `.pytest_cache/README.md` 覆盖），`render.yaml` 的 `rootDir` 重新有效。
+9. `render.yaml` 增加 Render 免费 PostgreSQL（`zhuguang-db`，1 GB，30 天到期），后端 `DATABASE_URL` 由 `fromDatabase` 自动注入；同时预设默认域名对应的 `CORS_ORIGINS` / `VITE_API_BASE`，实现 Blueprint 一键部署。文档补充了 30 天到期说明与切换到 Neon 的步骤。
 
 ## 前端构建修复
 

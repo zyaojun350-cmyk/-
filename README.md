@@ -11,8 +11,8 @@
 - **工作台总览**：客户总数、待跟进、待审批任务、Agent 任务数、客户阶段分布、最近客户
 - **AI Agent 中心**：四个 Agent（海外研究 / 获客 / CRM 管理 / 外贸执行）任务登记，新任务进入 `needs_approval` 待审批
 - **审批中心**：批准任务 → `approved`；拒绝 → `cancelled`；审批动作写入 `audit_logs`
-- **一键免费部署配置**：`render.yaml`（Render Static Site + Render Docker Web Service + Neon PostgreSQL）
-- **数据库自动初始化**：后端启动时自动执行幂等 `backend/schema.sql`，Neon 无需手动建表
+- **一键免费部署配置**：`render.yaml`（Render Static Site + Render Docker Web Service + Render 免费 PostgreSQL，30 天到期；可切换 Neon）
+- **数据库自动初始化**：后端启动时自动执行幂等 `backend/schema.sql`，无需手动建表
 
 ## 尚未实现（请勿误解）
 
@@ -58,14 +58,15 @@ npm run dev
 前端默认请求 `http://localhost:8000`；如需修改，复制 `frontend/.env.example` 为 `.env` 并设置 `VITE_API_BASE`。
 后端首次启动会自动建表；`leads` 为空时插入 2 条演示客户（设置 `DEMO_SEED=0` 可关闭）。
 
-## 免费部署到 Render + Neon
+## 免费部署到 Render（数据库二选一）
 
-完整步骤见 [DEPLOY-FREE.md](DEPLOY-FREE.md)。核心流程：
+完整步骤见 [DEPLOY-FREE.md](DEPLOY-FREE.md)。默认 `render.yaml` 会创建 Render 免费 PostgreSQL（30 天到期）并自动注入 `DATABASE_URL`：
 
 1. 把本仓库默认分支推送到 GitHub（目录结构必须是根目录下 `backend/`、`frontend/`、`db/`、`render.yaml`）。
-2. Neon 创建 PostgreSQL，复制 **pooled** 连接串（含 `sslmode=require`）。
-3. Render → New → Blueprint → 选择本仓库 → 按提示填环境变量。
-4. 等 `zhuguang-api` 的 `/health` 返回 `{"status":"ok","database":"connected",...}`，再访问前端。
+2. Render → New + → Blueprint → 选择本仓库 `zyaojun350-cmyk/-` → 应用 `render.yaml`（数据库、后端、前端一起创建）。
+3. 等 `zhuguang-api` 的 `/health` 返回 `{"status":"ok","database":"connected",...}`，再访问前端。
+
+> 需要长期免费使用时，按 [DEPLOY-FREE.md](DEPLOY-FREE.md) 的「切换到 Neon」把 `DATABASE_URL` 换成 Neon pooled 连接串。
 
 ## API 一览
 
@@ -91,6 +92,6 @@ npm run dev
 ## 安全与限制
 
 - 当前**没有登录认证**，任何拿到前端地址的人都可以读写客户数据；不要存放真实客户隐私或商业机密。
-- 默认数据库密码只用于本地开发；线上必须使用 Neon 提供的强密码连接串，并通过 HTTPS 访问。
-- Render 免费 Web Service 空闲约 15 分钟后休眠，首次唤醒有几十秒延迟；Neon 免费套餐有额度限制。
+- 默认数据库密码只用于本地开发；线上必须使用 Render/Neon 提供的连接串，并通过 HTTPS 访问。
+- Render 免费 Web Service 空闲约 15 分钟后休眠，首次唤醒有几十秒延迟；Render 免费 PostgreSQL 创建 30 天后到期（宽限 14 天），长期使用请迁移 Neon 或升级付费；Neon 免费套餐有额度限制。
 - 后续接入真实 Agent 时，应增加：服务端模型调用（API Key 只放服务端环境变量）、任务执行队列、权限与审计、敏感操作二次确认。
