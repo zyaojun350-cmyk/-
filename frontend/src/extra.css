@@ -1,0 +1,132 @@
+/* ==========================================================================
+   V1.3 新功能页面样式（资料上传 / 报价表 / 报价单 / 询盘 / 营销 / 分析 / 登录）
+   在 style.css 之后加载，沿用现有深色金色主题变量。
+   ========================================================================== */
+.btnrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grow{flex:1;min-width:180px}
+.smallnote{font-size:11px;line-height:1.65;color:#8391a5}
+.loading{padding:28px 10px;text-align:center;color:#8391a5;font-size:12px}
+.empty{color:#8391a5}
+.primary:disabled,.secondary:disabled{opacity:.55;cursor:not-allowed}
+.success-msg{background:#173226;color:#9ad0ad;border:1px solid #244a38;padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:15px}
+.notice{background:#1a2435;border-left:3px solid #d6b16f;color:#c6d0de;padding:11px 14px;border-radius:0 8px 8px 0;font-size:12px;line-height:1.65;margin-bottom:16px}
+.form-error{background:#40251f;color:#ffc2ad;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:12px;line-height:1.5}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;line-height:1.5;background:#252e3d;color:#c2cbd8;white-space:nowrap}
+.pill.amber{background:#40341f;color:#e7c47f}
+.pill.green{background:#1d392e;color:#9ad0ad}
+.pill.red{background:#3a2026;color:#f0a3a3}
+.pill.blue{background:#1c2f4a;color:#9cc4ff}
+
+/* buttons in tables */
+.actioncell{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.rowbtn{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border-radius:6px;border:1px solid #354154;background:#182233;color:#cfd7e3;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}
+.rowbtn:hover{background:#223148;color:#fff}
+.rowbtn.danger{color:#f0a3a3;border-color:#573139;background:#291a1d}
+.rowbtn.danger:hover{background:#3a2026;color:#ffd0d0}
+
+/* filters & chips */
+.filter-select{background:#0d1624;border:1px solid #344157;color:#e8edf5;border-radius:8px;padding:9px 10px;font:inherit;font-size:12px;outline-color:#c6a16a;min-width:120px}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #303c50;background:#121c2b;color:#9caabe;padding:7px 11px;border-radius:20px;font:inherit;font-size:11px;cursor:pointer}
+.chip:hover{color:#fff;border-color:#4a5a72}
+.chip.active{background:linear-gradient(135deg,#d6b16f,#a87b3d);border-color:transparent;color:#101827;font-weight:600}
+
+/* dashboard */
+.dash-list{display:grid;gap:9px}
+.dash-row{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;padding:11px 12px;background:#0d1624;border:1px solid #253044;border-radius:8px}
+.dash-row span{font-size:12px;color:#aeb9c9}
+.dash-row b{font-size:12px;color:#f0eee8;text-align:right}
+.dash-row small{grid-column:1/-1;color:#8391a5;font-size:11px}
+
+/* login */
+.login-page{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 20% 15%,#17263d 0,#090e18 55%)}
+.login-card{width:min(430px,100%);background:#111a29;border:1px solid #263247;border-radius:16px;padding:30px;box-shadow:0 30px 90px #02061199}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.login-brand b{display:block;font-size:20px;letter-spacing:2px;color:#f7f3e9}
+.login-brand small{display:block;color:#91a0b5;font-size:11px;margin-top:3px}
+.login-card h1{font-size:23px;color:#f2f0e9;margin:0 0 8px}
+.login-card p{font-size:12px;color:#8e9bad;line-height:1.7;margin:0 0 20px}
+.formrow{display:grid;gap:7px;margin-bottom:14px}
+.formrow label{font-size:11px;color:#aeb9c9}
+.formrow input{background:#0d1624;border:1px solid #344157;border-radius:8px;padding:11px 12px;color:#e8edf5;font:inherit;font-size:13px;outline-color:#c6a16a;width:100%}
+.login-btn{width:100%;justify-content:center;padding:12px 16px;font-size:13px;margin-top:4px}
+.login-note{margin-top:18px;font-size:11px;line-height:1.75;color:#7f8da1}
+.login-note code{background:#0d1624;border:1px solid #2a3548;border-radius:4px;padding:1px 5px;color:#d9be8a;font-size:10px}
+
+/* upload panels */
+.upload-panel{margin-bottom:17px}
+.upload-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.upload-row label,.picker-bar label,.followup-form label{display:grid;gap:6px;font-size:11px;color:#aeb9c9}
+.upload-row input,.upload-row select,.picker-bar select,.followup-form select,.followup-form textarea{background:#0d1624;border:1px solid #344157;border-radius:7px;padding:9px 10px;color:#e8edf5;font:inherit;font-size:12px;outline-color:#c6a16a;width:100%}
+.upload-row input[type=file]{padding:6px 8px}
+.upload-row .grow{flex:1;min-width:210px}
+
+/* file library */
+.file-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px}
+.file-card{background:#101a29;border:1px solid #263247;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:270px}
+.file-thumb{height:138px;background:#0a111c;border-bottom:1px solid #202b3c;display:grid;place-items:center;color:#8ea0b8;overflow:hidden}
+.file-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.file-body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.file-title{font-size:13px;font-weight:600;color:#f0eee8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-meta{font-size:11px;color:#8391a5;word-break:break-all}
+.file-notes{font-size:11px;color:#aeb9c9;background:#0d1624;border-radius:6px;padding:6px 8px;line-height:1.5}
+.file-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+
+/* tabs */
+.tabs{display:flex;gap:6px;border-bottom:1px solid #263247;margin-bottom:16px}
+.tab{border:0;background:transparent;color:#93a0b4;padding:10px 14px;cursor:pointer;font:inherit;font-size:13px;border-radius:8px 8px 0 0}
+.tab:hover{color:#e9edf4}
+.tab.active{background:#162134;color:#f3e5c5;box-shadow:inset 0 -2px #d7ad70}
+
+/* leads follow-up */
+.followup-form{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:end;margin-bottom:14px}
+.activity-list{display:grid;gap:8px}
+.activity-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #253044;background:#0d1624;border-radius:8px}
+.activity-row b{display:block;font-size:12px;color:#e9edf4;font-weight:500;line-height:1.55;white-space:pre-wrap}
+.activity-row small{display:block;font-size:10px;color:#8391a5;margin-top:4px}
+
+/* quote builder */
+.qtable-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:20px 0 10px;flex-wrap:wrap}
+.qtable-head h3{margin:0 0 4px;font-size:14px;color:#f0eee8}
+.qtable-wrap{border:1px solid #253044;border-radius:8px}
+.qtable{min-width:930px}
+.qtable input{width:100%;background:#0d1624;border:1px solid #344157;border-radius:6px;padding:7px 8px;color:#e8edf5;font:inherit;font-size:12px;outline-color:#c6a16a}
+.qtable input[type=number]{min-width:74px}
+.qtable .num{text-align:right;white-space:nowrap;color:#e7edf5;font-size:12px}
+.quote-total{text-align:right;margin:14px 2px 0;font-size:13px;color:#c6d0de}
+.quote-total b{font-size:20px;color:#e4c07e;margin-left:6px}
+.quote-meta{display:flex;gap:16px;flex-wrap:wrap;padding:12px 14px;background:#0d1624;border:1px solid #253044;border-radius:8px;margin-bottom:14px}
+.quote-meta>div{display:grid;gap:5px}
+.quote-meta span{font-size:10px;color:#8391a5;letter-spacing:.04em}
+.quote-meta b{font-size:12px;color:#e9edf4;font-weight:500;line-height:1.5}
+.quote-meta .grow{flex:1;min-width:200px}
+.picker-bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.picker-bar label{min-width:260px;flex:1}
+.picker-bar .search{flex:1;min-width:220px;width:auto}
+.picker-table{max-height:340px;overflow:auto;border:1px solid #253044;border-radius:8px;margin-top:10px}
+.picker-table table{min-width:640px}
+
+/* modal sizes */
+.modal.wide{width:min(1080px,100%)}
+
+/* sidebar logout */
+.logoutbtn{margin-left:auto;border:0;background:transparent;color:#8e9bad;cursor:pointer;padding:6px;border-radius:6px;display:inline-flex;align-items:center}
+.logoutbtn:hover{background:#1b2637;color:#f0eee8}
+
+@media(max-width:900px){
+  .followup-form{grid-template-columns:1fr}
+  .upload-row{gap:9px}
+  .upload-row .grow{min-width:100%}
+  .tabs{overflow-x:auto}
+  .tab{white-space:nowrap}
+  .quote-meta{gap:10px}
+}
+@media(max-width:700px){
+  .file-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .btnrow{gap:6px}
+  .pagehead .btnrow,.welcome .btnrow{width:100%}
+  .upload-panel{padding:14px}
+  .logoutbtn{display:none}
+}

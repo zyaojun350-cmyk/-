@@ -20,6 +20,11 @@ services:
     environment:
       DATABASE_URL: postgresql://zhuguang:${POSTGRES_PASSWORD:-local-dev-only-change-me}@db:5432/zhuguang
       CORS_ORIGINS: http://localhost:5173
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-zhuguang-local-dev}
+      AUTH_SECRET: ${AUTH_SECRET:-local-dev-secret-change-me}
+      TOKEN_TTL_HOURS: "168"
+      MAX_UPLOAD_MB: "20"
     ports:
       - "8000:8000"
     depends_on:

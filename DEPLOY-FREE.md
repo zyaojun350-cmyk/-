@@ -1,101 +1,135 @@
-# 追光 V1.2 免费部署说明（Render 一键部署）
+# 追光 V1.3 免费部署说明（Render Blueprint）
 
-> 默认方案：`render.yaml` 会同时创建 **Render 免费 PostgreSQL**（`zhuguang-db`，1 GB，**创建后 30 天到期**）并把连接串自动注入后端，因此不需要再手动建库或填写 `DATABASE_URL`。
-> 想长期免费使用，建议改用 Neon（见文末「切换到 Neon」）。
+> 默认方案：`render.yaml` 同时创建 **Render 免费 PostgreSQL**（`zhuguang-db`，1 GB，**创建后 30 天到期**）、Docker 后端和静态前端。
+> V1.3 新增登录与资料上传；**部署时必须为后端设置 `ADMIN_PASSWORD` 和随机的 `AUTH_SECRET`**，否则会退回仅供本地使用的不安全默认值。
 
 ## 服务组成
 
 | 服务 | 平台 | 说明 |
 |---|---|---|
-| `zhuguang-db` | Render Postgres（free，ohio） | 1 GB 存储；**创建 30 天后到期**，到期后 14 天宽限期内可升级付费保留数据，逾期删除 |
-| `zhuguang-api` | Render Web Service（Docker，free，ohio） | FastAPI 后端，读取平台注入的 `$PORT`，启动时自动建表；`DATABASE_URL` 自动来自 `zhuguang-db` |
-| `zhuguang-web` | Render Static Site（free） | React/Vite 构建后的静态前端（静态站点不支持 `region` 字段，由 Render 全球 CDN 提供） |
+| `zhuguang-db` | Render Postgres（free，ohio） | 1 GB；**创建 30 天后到期**（当前实例到期日 2027-01-30），宽限期 14 天内可升级付费保留数据，逾期删除 |
+| `zhuguang-api` | Render Web Service（Docker，free，ohio） | FastAPI 后端，读取平台 `$PORT`，启动时自动建表；`DATABASE_URL` 自动来自 `zhuguang-db` |
+| `zhuguang-web` | Render Static Site（free） | React/Vite 构建产物（静态站点不支持 `region`，由 Render CDN 提供） |
 
-`render.yaml` 预设了默认域名：
+预设域名：
 
-- 前端：`https://zhuguang-web.onrender.com`
-- 后端：`https://zhuguang-api.onrender.com`
+- 前端：<https://zhuguang-web.onrender.com/>
+- 后端：<https://zhuguang-api.onrender.com/>（健康检查 `/health`）
 
-如果创建时某个子域名已被占用、Render 分配了不同的实际地址，请创建后在服务 **Environment** 中把 `CORS_ORIGINS`（后端）和 `VITE_API_BASE`（前端）改成实际地址，然后重新部署。
+如果创建时子域名被占用、Render 分配了别的地址，请到对应服务的 **Environment** 修改 `CORS_ORIGINS`（后端）与 `VITE_API_BASE`（前端），再重新部署。
 
-## 第 1 步：确认 GitHub 仓库结构
+## 环境变量
 
-仓库默认分支根目录应为：
+| 变量 | 服务 | 值 | 说明 |
+|---|---|---|---|
+| `DATABASE_URL` | `zhuguang-api` | 自动来自 `zhuguang-db`（`fromDatabase`） | 如需改用 Neon 再手动替换 |
+| `CORS_ORIGINS` | `zhuguang-api` | `https://zhuguang-web.onrender.com` | 允许的前端来源，多个用英文逗号分隔；后端自动去空格和末尾 `/` |
+| `ADMIN_USERNAME` | `zhuguang-api` | `admin` | 管理员账号（可在 Render 改成别的） |
+| `ADMIN_PASSWORD` | `zhuguang-api` | **部署时填写强密码**（`sync: false`，不进仓库） | 登录密码；修改后所有旧 Token 失效 |
+| `AUTH_SECRET` | `zhuguang-api` | **部署时填写随机长字符串**（`sync: false`，不进仓库） | Token 签名密钥；可用 `python -c "import secrets; print(secrets.token_urlsafe(48))"` 生成 |
+| `TOKEN_TTL_HOURS` | `zhuguang-api` | `168` | 登录有效期（小时），默认 7 天 |
+| `MAX_UPLOAD_MB` | `zhuguang-api` | `20` | 单文件上传上限（MB） |
+| `DEMO_SEED` | `zhuguang-api` | 未设置（默认开启） | 设为 `0` 时，客户表为空也不插入 2 条演示客户 |
+| `VITE_API_BASE` | `zhuguang-web` | `https://zhuguang-api.onrender.com` | 前端构建时注入的后端地址，末尾不要带 `/`；修改后需重新部署前端 |
 
-```
+> `ADMIN_PASSWORD` 与 `AUTH_SECRET` 使用 `sync: false`：首次创建 Blueprint 时 Render 会要求填值；对已有 Blueprint 做 Manual sync 时，如果 Render 要求填写，请填入与 `zhuguang-api → Environment` 中相同的值。不要把真实密码或密钥写进 `render.yaml` 或 Git 仓库。
+
+## 仓库结构
+
+```text
 README.md
 DEPLOY-FREE.md
-CHANGELOG-V1.2.md
+CHANGELOG-V1.3.md
 render.yaml
 docker-compose.yml
 .gitignore
-backend/{Dockerfile, app.py, requirements.txt, schema.sql}
-frontend/{package.json, package-lock.json, index.html, vite.config.ts, tsconfig.json, src/...}
+backend/{Dockerfile, app.py, requirements.txt, schema.sql, zhuguang_api/...}
+frontend/{package.json, package-lock.json, Dockerfile, index.html, vite.config.ts, tsconfig.json, src/...}
 db/schema.sql
-tests/test_source_regressions.py
+scripts/verify_local.py
+tests/...
+docs/...
 ```
 
-不应提交 `node_modules/`、`dist/`、`.pytest_cache/`、`.env`、`*.zip`（已在 `.gitignore` 中排除）。
+不应提交：`node_modules/`、`dist/`、`.pytest_cache/`、`__pycache__/`、`.env`、`*.zip`、`*.tsbuildinfo`（已在 `.gitignore` 中排除）。
 
-## 第 2 步：Render 一键 Blueprint
+## 第 1 步：部署 / 更新 Blueprint
 
-1. 打开 <https://dashboard.render.com/>，用 GitHub 账号登录并授权访问仓库。
-2. 点击 **New + → Blueprint**，选择仓库 `zyaojun350-cmyk/-`，Blueprint 文件保持默认 `render.yaml`。
-3. 核对将创建的资源：`zhuguang-db`、`zhuguang-api`、`zhuguang-web`。正常情况下无需填写任何环境变量（渲染配置已包含数据库连接和默认域名）。
-4. 点击 Apply / Create，等待部署完成（首次约 3–8 分钟；数据库、后端、前端会依次就绪）。
-5. 如果 Render 提示某个服务名/子域名被占用，或实际访问地址与上面不同，请按「服务组成」中的说明更新 `CORS_ORIGINS`、`VITE_API_BASE` 后重新部署前端。
+### 首次部署
 
-## 第 3 步：验证
+1. 打开 <https://dashboard.render.com/>，用 GitHub 账号登录并授权仓库。
+2. **New + → Blueprint**，选择仓库 `zyaojun350-cmyk/-`，Blueprint 文件保持 `render.yaml`。
+3. 核对将创建 `zhuguang-db`、`zhuguang-api`、`zhuguang-web`；按上表填写 `ADMIN_PASSWORD` 与 `AUTH_SECRET`。
+4. 点击 Apply / Create，等待构建完成（首次约 3–8 分钟；Docker 会安装 FastAPI、psycopg、python-multipart、openpyxl、xlrd）。
 
-1. 打开 `https://<后端域名>/health`，应返回类似：
+### 已存在实例的更新（当前情况）
+
+当前线上 Blueprint 是通过 **Public Git Repository URL** 创建的，不在 Render 的 GitHub 自动部署范围内：
+
+1. 在 `zhuguang-api` → **Environment** 确认/添加 `ADMIN_USERNAME=admin`、`ADMIN_PASSWORD`、`AUTH_SECRET`、`TOKEN_TTL_HOURS=168`、`MAX_UPLOAD_MB=20`，保存。
+2. 把最新代码推送到 GitHub 默认分支。
+3. 打开 Render 的 Blueprint 页面（`zhuguang`，ID `exs-dcqtlpl9el5s73a5r640`），点击 **Manual sync**；如弹出 `sync: false` 变量表单，填入第 1 步相同的值。
+4. 等待 `zhuguang-api` 重新构建（Docker 缓存失效、安装新依赖）与 `zhuguang-web` 重新构建静态站点。
+5. 验证：`/health` 返回 `"version":"1.3.0"`，日志没有启动报错。
+
+## 第 2 步：验证
+
+1. **健康检查**：
 
    ```json
-   {"status":"ok","database":"connected","leads":2,"version":"1.2.0"}
+   {"status":"ok","database":"connected","leads":2,"version":"1.3.0"}
    ```
 
-   若返回 `503`，说明数据库连接失败：查看 `zhuguang-api` 的 Logs 和 `zhuguang-db` 状态；确认 API 与数据库都在 `ohio`、数据库未被删除或到期。
+   返回 503 表示数据库连接失败，检查 API Logs 与 `zhuguang-db` 状态。
 
-2. 打开 `https://<前端域名>/`，工作台应显示客户总数 2（首次建表自动插入的演示客户）、阶段分布和最近客户。
-3. 到「客户 CRM」新增一个客户并搜索；到「AI Agent 中心」创建一个任务，再到「审批中心」批准/拒绝，刷新后状态应保持。
-4. 回到 `/health`，`leads` 数量应随新增客户变化，说明前后端与数据库已连通。
+2. **登录保护**：未登录直接访问 `/api/leads` 应返回 401；打开前端应看到登录页；用 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 登录后进入总览。
+3. **业务走查**：
+   - 工作台总览显示 2 位演示客户，9 个导航页均能打开；
+   - 客户 CRM 能新增/编辑/删除/搜索/查看并新增跟进记录；
+   - 资料图库上传一张图片，能显示缩略图、预览、下载并删除；
+   - 报价管理上传示例报价表（`docs/sample-price-list.xlsx`），应显示「已解析 4 行」，可查看产品价格行、手动添加/删除行；
+   - 新建报价单：选客户 → 从报价表添加产品 → 保存，详情合计正确；导出 CSV 能打开；
+   - 询盘管理、营销管理能新增/编辑/删除；数据分析能看到真实聚合；
+   - 如果不需要保留验证数据，测试后删除；Agent 任务目前没有删除接口，验证时不要在生产创建测试任务。
+4. 如测试数据影响使用：可先删除本系统内的业务测试数据；数据库层面的清理需通过 Render 内网或数据库客户端操作。
 
-## 环境变量汇总
+## 备份与数据存储
 
-| 变量 | 所属服务 | 值 | 说明 |
-|---|---|---|---|
-| `DATABASE_URL` | `zhuguang-api` | 自动来自 `zhuguang-db`（`fromDatabase`） | 无需手动填写；若改用 Neon，可按文末步骤替换 |
-| `CORS_ORIGINS` | `zhuguang-api` | `https://zhuguang-web.onrender.com` | 允许跨域的前端来源；多个用英文逗号分隔，后端会自动去掉空格和末尾 `/` |
-| `VITE_API_BASE` | `zhuguang-web` | `https://zhuguang-api.onrender.com` | 前端构建时注入的后端公网地址，末尾不要带 `/`；修改后需重新部署前端 |
-| `DEMO_SEED` | `zhuguang-api` | 未设置（默认开启） | 设为 `0` 时，客户表为空也不再插入演示客户 |
+- **业务数据全部在 PostgreSQL**：客户、询盘、报价单、营销、Agent 任务，以及**上传的资料文件二进制**（`assets.data BYTEA`）。
+- Render 免费数据库没有长期自动备份保障；当前容量 1 GB，上传资料会占用容量；到期前请迁移或升级，并自行导出/备份重要数据。
+- 上传的文件不存放在容器本地磁盘，所以重新部署不会丢；但一旦数据库到期/删除，文件也会一起丢失。
+- 建议：业务资料原件自己保留一份；不要上传超过 20MB 的单文件；定期检查总览里的资料容量。
 
 ## 切换到 Neon（长期免费方案）
 
 Render 免费 Postgres 30 天到期；若想长期使用：
 
-1. 打开 <https://console.neon.tech/> 登录，新建项目，复制 **pooled** 连接串（必须包含 `sslmode=require`）。
-2. 打开 `zhuguang-api` 服务 → **Environment** → 把 `DATABASE_URL` 改为 Neon 连接串 → Save Changes（服务会自动重启）。
-3. 如果以后还会用 Blueprint 同步，请同时更新仓库 `render.yaml`：删除 `databases:` 段，把 `DATABASE_URL` 改为 `- key: DATABASE_URL` + `sync: false`，并把 Neon 连接串填入 Render 控制台，避免被 Blueprint 覆盖回 Render Postgres。
-4. 验证：`/health` 返回 `database: connected`；Neon 中会自动建好表。Neon 免费套餐有计算额度及存储限制。
+1. 在 <https://console.neon.tech/> 创建项目，复制 **pooled** 连接串（包含 `sslmode=require`）。
+2. `zhuguang-api` → **Environment** → 把 `DATABASE_URL` 改为 Neon 连接串 → Save Changes（会重启服务）。
+3. 如果以后仍用 Blueprint 同步，请同时更新仓库 `render.yaml`：删除 `databases:` 段，把 `DATABASE_URL` 改为 `- key: DATABASE_URL` + `sync: false`，并把 Neon 连接串填入 Render 控制台，避免被 Blueprint 覆盖。
+4. `/health` 返回 `database: connected` 即成功；Neon 中会自动建表。注意 Neon 免费套餐的计算/存储额度。
 
 ## 常见问题
 
 | 现象 | 原因 / 处理 |
 |---|---|
-| 前端页面打开但提示「暂时无法连接后端」 | `VITE_API_BASE` 未填/填错，或后端休眠唤醒中。检查后端 `/health`，确认地址后重新部署前端 |
-| 浏览器控制台 CORS 报错 | `CORS_ORIGINS` 与前端实际访问域名不一致（含 `https://`、无末尾 `/`）。修改后 Render 会自动重启后端 |
-| `/health` 返回 503 | 数据库连接失败：查看 API Logs 与数据库状态；若使用 Neon，核对连接串、密码、`sslmode` |
-| Render 构建前端失败 | 确认 `frontend/package-lock.json` 已提交，`rootDir: frontend` 正确；查看构建日志 |
-| 后端端口/健康检查失败 | 确认 `backend/Dockerfile` 启动命令使用 `${PORT:-8000}`；平台会注入 `PORT` |
-| 首次访问很慢 | Render 免费 Web Service 空闲约 15 分钟休眠，唤醒需几十秒，属正常现象 |
-| 数据库 30 天后不可用 | Render 免费 Postgres 到期；在到期前按「切换到 Neon」迁移，或在 Render 升级付费数据库（宽限期 14 天内数据可保留） |
-| 页面数据是空的 | 检查数据库是否连接成功；`DEMO_SEED=0` 时不会插入演示客户 |
-| 仓库重命名 | 在 GitHub 设置里重命名后，Render 会自动跟随；仓库名不影响部署 |
-| 推送代码后线上没有自动更新 | 当前 Blueprint 是通过 Public Git Repository URL 创建的，不在 Render 自动部署范围内；到 Blueprint 页面点 **Manual sync**，或连接 GitHub 仓库后重新创建 Blueprint |
+| 前端提示用户名或密码错误 | Render 中 `ADMIN_PASSWORD` 填错或未保存；到 `zhuguang-api → Environment` 核对后保存，等重启再登录 |
+| 登录后很快又要登录 | 修改过 `AUTH_SECRET` 或 `ADMIN_PASSWORD`；重新登录即可；检查 `TOKEN_TTL_HOURS` |
+| 未登录能访问 `/api/leads` | 部署的不是 V1.3 代码（`/health` 看是否为 1.3.0）；检查 Manual sync 是否完成 |
+| 上传提示 HTTP 413/413 | 文件超过 `MAX_UPLOAD_MB` 或平台代理限制；压缩文件或调高上限后重新部署 |
+| 报价表显示「未解析」 | 前 15 行内没有可识别表头，或缺少产品名称/型号及单价列；按 [README](README.md) 的格式调整；PDF 不会解析明细 |
+| 图片/文件打不开 | 重新登录（文件下载需要 Token）；若数据库已到期，需要迁移/升级后才有数据 |
+| 前端打不开或 CORS 报错 | 核对 `CORS_ORIGINS` 与前端实际域名是否完全一致（含 `https://`、无末尾 `/`）；`VITE_API_BASE` 是否为后端真实地址；修改后重新部署 |
+| `/health` 返回 503 | 数据库连接失败：查看 API Logs、数据库状态与到期时间；Neon 核对连接串、密码与 `sslmode` |
+| 推送代码后线上没更新 | 当前 Blueprint 用 Public Git URL 创建，需在 Blueprint 页面点 **Manual sync**，或连接 GitHub 后重建 Blueprint |
+| 免费服务打开很慢 | Render 免费 Web Service 约 15 分钟空闲休眠，首次唤醒需几十秒，属正常现象 |
+| 数据库 30 天后不可用 | Render 免费 Postgres 到期；在到期前迁移 Neon 或升级付费数据库（宽限期 14 天内可保留数据） |
+| 之前的测试数据 | 当前生产库有 2 条演示客户；如系统内不需要可编辑/删除。旧版留下的 1 条已拒绝 Agent 任务没有删除接口，可忽略 |
 
 ## 重要限制
 
-- Render 免费 Web Service 会在空闲后休眠，唤醒有延迟；**Render 免费 Postgres 30 天后到期**（宽限 14 天，之后删除），长期使用请迁移 Neon 或升级付费。
-- 通过公开仓库 URL 创建的 Blueprint 需要手动同步：推送新代码后到 Render 的 Blueprint 页面点 **Manual sync**（或连接 GitHub 账号后再创建以启用自动部署）。
-- 当前项目**没有登录认证和细粒度权限**，任何知道网址的人都能读写数据，不应存放真实客户隐私或商业机密。
-- Agent 目前只是任务与审批工作流，不代表已接入真实模型执行；批准任务不会自动发帖、发消息或发邮件。
-- 后续接入真实 AI 时，API Key 必须放在服务端环境变量（不要写进前端代码），并增加任务执行、限流、权限与审计。
+- **单管理员**：没有多用户/角色权限；知道管理员密码的人可以读写和删除业务数据。
+- **未接入真实 AI**：Agent 页面只是任务登记和人工审批，不会自动执行、发邮件或发消息。
+- Render 免费 Web Service 会休眠；免费 Postgres 30 天到期；上传资料占数据库容量（1 GB）。
+- 公开仓库 URL 创建的 Blueprint 需要手动同步代码。
+- 后续接入真实 AI：API Key 只放服务端环境变量，不要写进前端；同时增加任务执行、限流、审计与二次确认。
