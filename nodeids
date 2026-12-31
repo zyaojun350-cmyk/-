@@ -1,5 +1,0 @@
-[
-  "tests/test_source_regressions.py::SourceRegressionTests::test_demo_seed_uses_single_parameter_tuple",
-  "tests/test_source_regressions.py::SourceRegressionTests::test_frontend_reports_approval_errors",
-  "tests/test_source_regressions.py::SourceRegressionTests::test_new_agent_task_enters_approval_queue"
-]

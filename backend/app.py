@@ -1,19 +1,42 @@
+import json
 import os
+from pathlib import Path
 from uuid import UUID
 from typing import Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from psycopg import connect
 from psycopg.rows import dict_row
 
 DB = os.getenv("DATABASE_URL", "postgresql://zhuguang:local-dev-only-change-me@localhost:5432/zhuguang")
-app = FastAPI(title="追光 CRM API", version="1.1.0")
-origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+SCHEMA_PATH = Path(__file__).with_name("schema.sql")
+app = FastAPI(title="追光 CRM API", version="1.2.0")
+origins = [o.strip().rstrip("/") for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 def db():
     return connect(DB, row_factory=dict_row)
+
+def init_schema():
+    """执行幂等的 schema.sql，让 Neon/Render 等托管数据库无需手动建表。"""
+    if not SCHEMA_PATH.exists():
+        print("Schema file not found:", SCHEMA_PATH)
+        return
+    statements = [s.strip() for s in SCHEMA_PATH.read_text(encoding="utf-8").split(";") if s.strip()]
+    # 扩展单独用自动提交连接执行；Neon 等平台可能不允许普通连接创建扩展，失败不影响建表。
+    for stmt in [s for s in statements if s.upper().startswith("CREATE EXTENSION")]:
+        try:
+            with connect(DB, autocommit=True) as ext_conn:
+                ext_conn.execute(stmt)
+        except Exception as e:
+            print("Extension skipped:", stmt, "->", str(e))
+    with db() as conn:
+        for stmt in statements:
+            if stmt.upper().startswith("CREATE EXTENSION"):
+                continue
+            conn.execute(stmt)
 
 class LeadIn(BaseModel):
     company_name: str = Field(min_length=1, max_length=200)
@@ -41,23 +64,27 @@ class TaskIn(BaseModel):
 
 @app.on_event("startup")
 def startup():
-    # Schema is initialized by PostgreSQL's docker-entrypoint init script.
     try:
+        init_schema()
         with db() as conn:
-            conn.execute("SELECT 1")
             count = conn.execute("SELECT count(*) AS n FROM leads").fetchone()["n"]
-            if count == 0:
+            seed_enabled = os.getenv("DEMO_SEED", "1").strip().lower() not in ("0", "false", "no", "off")
+            if count == 0 and seed_enabled:
                 conn.execute("""INSERT INTO leads(company_name,contact_name,country,customer_type,source,interest,stage,notes)
                 VALUES (%s,%s,%s,%s,%s,%s,%s,%s),(%s,%s,%s,%s,%s,%s,%s,%s)""",
                 ("Demo Lighting Studio","Alex","Australia","灯光设计事务所","演示数据","别墅照明项目","qualified","演示客户，可删除或修改", "European Home Retailer","Emma","Germany","灯具批发商","演示数据","现代简约装饰灯","new","演示客户，可删除或修改"))
     except Exception as e:
-        print("Startup database check:", str(e))
+        print("Startup database initialization failed:", repr(e))
 
 @app.get("/health")
 def health():
-    with db() as conn:
-        conn.execute("SELECT 1")
-    return {"status":"ok","database":"connected"}
+    try:
+        with db() as conn:
+            conn.execute("SELECT 1")
+            leads = conn.execute("SELECT count(*) AS n FROM leads").fetchone()["n"]
+        return {"status":"ok","database":"connected","leads":leads,"version":"1.2.0"}
+    except Exception as e:
+        return JSONResponse(status_code=503, content={"status":"error","database":"disconnected","detail":str(e)})
 
 @app.get("/api/dashboard")
 def dashboard():
@@ -121,7 +148,7 @@ def create_task(data: TaskIn):
     if data.agent_code not in allowed: raise HTTPException(400,"未知 Agent")
     with db() as conn:
         return conn.execute("""INSERT INTO agent_tasks(agent_code,task_type,title,input,status,requires_approval)
-        VALUES (%s,%s,%s,%s,'needs_approval',true) RETURNING *""",(data.agent_code,data.task_type,data.title, __import__("json").dumps(data.input))).fetchone()
+        VALUES (%s,%s,%s,%s,'needs_approval',true) RETURNING *""",(data.agent_code,data.task_type,data.title, json.dumps(data.input))).fetchone()
 
 @app.post("/api/agents/tasks/{task_id}/approve")
 def approve_task(task_id: UUID):

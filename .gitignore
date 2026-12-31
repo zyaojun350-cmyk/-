@@ -1,0 +1,30 @@
+# dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# tests & caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# local env & secrets
+.env
+.env.*
+!.env.example
+
+# editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# archives & logs
+*.zip
+*.log
