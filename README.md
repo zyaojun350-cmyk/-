@@ -3,6 +3,13 @@
 > 状态说明：**CRM、Agent 任务登记与人工审批流可运行；真实 AI 模型调用与 Agent 自动执行尚未接入。**
 > 不要把它当作已经能自动发帖、自动回客户、自动报价的系统。
 
+## 线上实例（2026-12-31 部署）
+
+- 前端：<https://zhuguang-web.onrender.com/>
+- 后端健康检查：<https://zhuguang-api.onrender.com/health>
+- 数据库：Render 免费 PostgreSQL `zhuguang-db`（ohio），**2027-01-30 到期**；长期使用请按 [DEPLOY-FREE.md](DEPLOY-FREE.md) 切换到 Neon，或在 Render 升级付费数据库。
+- Render 免费 Web Service 空闲约 15 分钟后会休眠，首次打开或唤醒需要等待几十秒。
+
 ## 当前已实现
 
 - React 18 + Vite 6 + TypeScript 深色工作台前端

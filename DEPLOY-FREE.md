@@ -90,10 +90,12 @@ Render 免费 Postgres 30 天到期；若想长期使用：
 | 数据库 30 天后不可用 | Render 免费 Postgres 到期；在到期前按「切换到 Neon」迁移，或在 Render 升级付费数据库（宽限期 14 天内数据可保留） |
 | 页面数据是空的 | 检查数据库是否连接成功；`DEMO_SEED=0` 时不会插入演示客户 |
 | 仓库重命名 | 在 GitHub 设置里重命名后，Render 会自动跟随；仓库名不影响部署 |
+| 推送代码后线上没有自动更新 | 当前 Blueprint 是通过 Public Git Repository URL 创建的，不在 Render 自动部署范围内；到 Blueprint 页面点 **Manual sync**，或连接 GitHub 仓库后重新创建 Blueprint |
 
 ## 重要限制
 
 - Render 免费 Web Service 会在空闲后休眠，唤醒有延迟；**Render 免费 Postgres 30 天后到期**（宽限 14 天，之后删除），长期使用请迁移 Neon 或升级付费。
+- 通过公开仓库 URL 创建的 Blueprint 需要手动同步：推送新代码后到 Render 的 Blueprint 页面点 **Manual sync**（或连接 GitHub 账号后再创建以启用自动部署）。
 - 当前项目**没有登录认证和细粒度权限**，任何知道网址的人都能读写数据，不应存放真实客户隐私或商业机密。
 - Agent 目前只是任务与审批工作流，不代表已接入真实模型执行；批准任务不会自动发帖、发消息或发邮件。
 - 后续接入真实 AI 时，API Key 必须放在服务端环境变量（不要写进前端代码），并增加任务执行、限流、权限与审计。
