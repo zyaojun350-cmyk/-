@@ -9,7 +9,7 @@
 |---|---|---|
 | `zhuguang-db` | Render Postgres（free，ohio） | 1 GB 存储；**创建 30 天后到期**，到期后 14 天宽限期内可升级付费保留数据，逾期删除 |
 | `zhuguang-api` | Render Web Service（Docker，free，ohio） | FastAPI 后端，读取平台注入的 `$PORT`，启动时自动建表；`DATABASE_URL` 自动来自 `zhuguang-db` |
-| `zhuguang-web` | Render Static Site（free，ohio） | React/Vite 构建后的静态前端 |
+| `zhuguang-web` | Render Static Site（free） | React/Vite 构建后的静态前端（静态站点不支持 `region` 字段，由 Render 全球 CDN 提供） |
 
 `render.yaml` 预设了默认域名：
 
@@ -53,7 +53,7 @@ tests/test_source_regressions.py
    {"status":"ok","database":"connected","leads":2,"version":"1.2.0"}
    ```
 
-   若返回 `503`，说明数据库连接失败：查看 `zhuguang-api` 的 Logs 和 `zhuguang-db` 状态；确认两个服务都在 `ohio`、数据库未被删除或到期。
+   若返回 `503`，说明数据库连接失败：查看 `zhuguang-api` 的 Logs 和 `zhuguang-db` 状态；确认 API 与数据库都在 `ohio`、数据库未被删除或到期。
 
 2. 打开 `https://<前端域名>/`，工作台应显示客户总数 2（首次建表自动插入的演示客户）、阶段分布和最近客户。
 3. 到「客户 CRM」新增一个客户并搜索；到「AI Agent 中心」创建一个任务，再到「审批中心」批准/拒绝，刷新后状态应保持。

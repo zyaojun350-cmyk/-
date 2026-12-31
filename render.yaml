@@ -26,7 +26,6 @@ services:
     name: zhuguang-web
     runtime: static
     rootDir: frontend
-    region: ohio
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     envVars:
