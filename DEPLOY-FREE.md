@@ -11,6 +11,8 @@
 | `zhuguang-web` | Render Static Site（免费） | React/Vite 构建后的静态前端 |
 | 数据库 | Neon PostgreSQL（免费套餐） | 托管 PostgreSQL，需自行创建项目并复制连接串 |
 
+`render.yaml` 已把两个服务固定到 `ohio`（美国东部）区域，与当前 Neon 项目（AWS US East 2，俄亥俄）同区域；Render 服务的区域创建后不可修改，若改用其他 Neon 区域，请同步调整 `region`。
+
 ## 第 1 步：确认 GitHub 仓库结构
 
 仓库默认分支根目录应为：

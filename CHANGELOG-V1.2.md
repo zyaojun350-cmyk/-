@@ -6,6 +6,7 @@
 2. `backend/app.py` 启动时自动执行幂等 `backend/schema.sql`，Neon 等托管 PostgreSQL 无需手动建表；`CREATE EXTENSION` 单独用自动提交连接执行，失败只记录日志、不阻断建表。
 3. `db/schema.sql` 复制到 `backend/schema.sql`，因为 Render Blueprint 的构建上下文是 `backend/`。
 4. `render.yaml`：静态站点构建命令改为 `npm ci && npm run build`；后端增加 `healthCheckPath: /health`。
+   - 两个服务固定 `region: ohio`，与当前 Neon 项目（俄亥俄）同区域。
 5. 新增 `.gitignore`，排除 `node_modules/`、`dist/`、`.env`、缓存、`*.zip` 等，避免仓库再次混入依赖与无关文件。
 6. `CORS_ORIGINS` 解析时去除空格和末尾 `/`；`/health` 在数据库不可用时返回 503 与错误详情，正常时返回 `status/database/leads/version`。
 7. 新增 `DEMO_SEED` 开关（默认开启）：设为 `0` 时，客户表为空也不再插入演示客户。

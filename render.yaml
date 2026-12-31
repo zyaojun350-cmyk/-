@@ -3,6 +3,7 @@ services:
     name: zhuguang-api
     runtime: docker
     rootDir: backend
+    region: ohio
     plan: free
     healthCheckPath: /health
     envVars:
@@ -14,6 +15,7 @@ services:
     name: zhuguang-web
     runtime: static
     rootDir: frontend
+    region: ohio
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     envVars:

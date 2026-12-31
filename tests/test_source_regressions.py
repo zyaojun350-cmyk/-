@@ -44,6 +44,7 @@ class SourceRegressionTests(unittest.TestCase):
         self.assertIn("healthCheckPath: /health", blueprint)
         self.assertIn("npm ci && npm run build", blueprint)
         self.assertIn("runtime: static", blueprint)
+        self.assertIn("region: ohio", blueprint)
 
     def test_cors_origins_are_trimmed(self):
         source = (ROOT / "backend" / "app.py").read_text(encoding="utf-8")
